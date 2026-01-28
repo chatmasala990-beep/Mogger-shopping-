@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Meri Online Shop</title>
+  <style>
+    body { font-family: Arial; padding: 15px; }
+    input, button { padding: 8px; margin: 6px 0; width: 100%; }
+    .product, .cart-item {
+      border: 1px solid #ccc;
+      padding: 10px;
+      margin-top: 10px;
+    }
+    .product img {
+      width: 100%;
+      max-height: 200px;
+      object-fit: cover;
+      margin-top: 5px;
+    }
+    h2 { margin-top: 20px; }
+  </style>
+</head>
+<body>
+
+<h1>🛒 Meri Online Shop</h1>
+
+<h2>➕ Add Product</h2>
+<input id="name" placeholder="Product Name">
+<input id="price" placeholder="Price ₹" type="number">
+<input id="image" type="file" accept="image/*">
+<button onclick="addProduct()">Add Product</button>
+
+<h2>📦 Products</h2>
+<div id="productList"></div>
+
+<h2>🛍️ Cart</h2>
+<div id="cartList"></div>
+<p><strong>Total: ₹<span id="total">0</span></strong></p>
+
+<script>
+let products = JSON.parse(localStorage.getItem("products")) || [];
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+let total = cart.reduce((sum, item) => sum + item.price, 0);
+
+function renderProducts() {
+  let productList = document.getElementById("productList");
+  productList.innerHTML = "";
+  products.forEach((p, index) => {
+    let div = document.createElement("div");
+    div.className = "product";
+    div.innerHTML = `
+      <h3>${p.name}</h3>
+      <p>Price: ₹${p.price}</p>
+      <img src="${p.img}">
+      <button onclick="addToCart(${index})">Add to Cart</button>
+    `;
+    productList.appendChild(div);
+  });
+}
+
+function renderCart() {
+  let cartList = document.getElementById("cartList");
+  cartList.innerHTML = "";
+  cart.forEach(item => {
+    let div = document.createElement("div");
+    div.className = "cart-item";
+    div.innerHTML = `
+      <h4>${item.name}</h4>
+      <p>Price: ₹${item.price}</p>
+      <img src="${item.img}" style="width:100px;height:80px;object-fit:cover">
+    `;
+    cartList.appendChild(div);
+  });
+  document.getElementById("total").innerText = total;
+}
+
+function addProduct() {
+  let name = document.getElementById("name").value;
+  let price = parseInt(document.getElementById("price").value);
+  let imageInput = document.getElementById("image");
+
+  if (!name || !price || imageInput.files.length === 0) {
+    alert("Please fill all fields");
+    return;
+  }
+
+  let file = imageInput.files[0];
+  let reader = new FileReader();
+
+  reader.onload = function(e) {
+    let product = { name, price, img: e.target.result };
+    products.push(product);
+    localStorage.setItem("products", JSON.stringify(products));
+    renderProducts();
+  };
+
+  reader.readAsDataURL(file);
+
+  document.getElementById("name").value = "";
+  document.getElementById("price").value = "";
+  document.getElementById("image").value = "";
+}
+
+function addToCart(index) {
+  let product = products[index];
+  cart.push(product);
+  total += product.price;
+  localStorage.setItem("cart", JSON.stringify(cart));
+  renderCart();
+}
+
+renderProducts();
+renderCart();
+</script>
+
+</body>
+</html>
